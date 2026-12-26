@@ -1,0 +1,14 @@
+pnpm-lock.yaml
+node_modules
+dist
+.next
+coverage
+.turbo
+.omc
+.recall
+test-results
+playwright-report
+lighthouserc.json
+lighthouserc.mobile.json
+.lighthouseci
+.lhci-reports

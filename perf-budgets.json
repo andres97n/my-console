@@ -1,0 +1,16 @@
+{
+  "$schema": "./perf-budgets.schema.json",
+  "routes": {
+    "/": { "firstLoadJsKb": 150 },
+    "/about": { "firstLoadJsKb": 150 },
+    "/login": { "firstLoadJsKb": 192 },
+    "/dashboard": { "firstLoadJsKb": 157 }
+  },
+  "lighthouse": {
+    "runs": 3,
+    "mode": "warn",
+    "urls": ["/", "/about", "/login"],
+    "minScores": { "performance": 0.9, "accessibility": 0.88, "best-practices": 0.86 }
+  },
+  "images": { "api": { "maxMb": 241 }, "web": { "maxMb": 214 } }
+}
