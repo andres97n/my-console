@@ -1,4 +1,4 @@
-# ADR-0021 — Scaffold of my-console
+# ADR-0001 — Scaffold of my-console
 
 - Status: Accepted
 - Date: 2026-12-25
@@ -21,5 +21,5 @@ MongoDB (the base default) and dropping `auth`: not chosen.
 
 ## Consequences
 
-- The Mongo adapter parts of ADR-0004 no longer apply.
+- There is no MongoDB adapter; switching engines means writing one.
 - The base's PRD, plan, milestones, live checks and module matrix are removed from this project.

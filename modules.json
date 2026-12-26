@@ -5,7 +5,7 @@
       "kind": "db",
       "group": "db",
       "default": true,
-      "description": "Drizzle + pg adapter for infra/database. Optional alternative to db-mongo.",
+      "description": "Drizzle + pg adapter for infra/database.",
       "paths": [
         "apps/api/src/infra/database/postgres",
         "apps/api/migrations",

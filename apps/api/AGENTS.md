@@ -2,7 +2,7 @@
 
 NestJS 11 / Express 5 API. It owns validated config, contract-based validation, a
 uniform error envelope, request ids, redacted pino logs, baseline security
-middleware, the database ports + one engine adapter, and the optional `auth` module.
+middleware, the database ports + one engine adapter, and the `auth` module.
 
 Repo-wide rules (contract-first, DB ports, gates, no `any`, never log secrets) live
 in the root [`AGENTS.md`](../../AGENTS.md#rules-for-agents) and
@@ -29,10 +29,10 @@ api conventions.
 - `src/infra/database/core/` — ports (`Repository`, `QueryTranslator`,
   `DatabaseHealth`), `DbError`s and the reusable contract suite
   (`testing/repository.contract.ts`). No driver imports allowed here.
-- `src/infra/database/postgres/` — `@module:db-postgres`: `PostgresDatabaseModule.forRoot()` (`DATABASE_URL`, `POSTGRES_*`),
+- `src/infra/database/postgres/` — `PostgresDatabaseModule.forRoot()` (`DATABASE_URL`, `POSTGRES_*`),
   `PostgresRepository`, `PostgresQueryTranslator`, health indicator, `schema/`
   (`baseColumns`), `drizzle.config.ts` + `migrations/`. The only place `drizzle-orm`,
-  `pg` and `@electric-sql/pglite` may be imported. See ADR-0005.
+  `pg` and `@electric-sql/pglite` may be imported.
 - `test/` — e2e specs (supertest); `test/helpers.ts` builds the app. The engine's global setup provides the database (Postgres in Docker).
 
 ## How to add a config fragment
@@ -55,7 +55,7 @@ api conventions.
 ## Database rules
 
 - Features depend on `infra/database/core` ports only; throw/catch `DbError`s, never driver errors.
-- Every table or collection carries `recordStatus` (`active` / `inactive` / `deleted`, [ADR-0019](../../docs/adr/0019-record-status-logical-delete.md)): spread `baseColumns`; it also gives it `createdAt` / `updatedAt`. `delete()` is a logical delete, `setStatus()` toggles `active` / `inactive`, and unique values of deleted records stay taken. A query that bypasses the port must exclude `deleted` itself.
+- Every table or collection carries `recordStatus` (`active` / `inactive` / `deleted`): spread `baseColumns`; it also gives it `createdAt` / `updatedAt`. `delete()` is a logical delete, `setStatus()` toggles `active` / `inactive`, and unique values of deleted records stay taken. A query that bypasses the port must exclude `deleted` itself.
 - New repository: extend `PostgresRepository`, pass its field whitelist. Non-whitelisted filter/sort fields are 400.
 - `runRepositoryContract` (`infra/database/core/testing/repository.contract.ts`) proves that an adapter of the core `Repository` port behaves correctly, using its own sample entity (`Widget`). A feature repository tests its own adapters with its own spec, as auth does (`modules/auth/postgres/*.spec.ts`).
 - Local DB: `pnpm dev:db` starts PostgreSQL via compose.dev.yaml. Tests use PGlite.
@@ -73,12 +73,12 @@ api conventions.
 
 ## Docker image
 
-`Dockerfile` (build from the repo root: `docker build -f apps/api/Dockerfile .`; ADR-0012):
+`Dockerfile` (build from the repo root: `docker build -f apps/api/Dockerfile .`):
 
 1. `pruner` — `turbo prune api --docker`.
 2. `deps` — `pnpm fetch` + `pnpm install --offline --frozen-lockfile` on the pruned manifests (store cache mount).
 3. `build` — `turbo run build --filter=api`, then `pnpm --filter=api deploy --prod --legacy /prod/api` (`package.json#files` = `dist`, `migrations`).
-4. `runtime` — `gcr.io/distroless/nodejs24-debian13:nonroot` by digest (ADR-0014), with Debian's unused `libssl3t64` deleted (ADR-0016; node bundles its own OpenSSL): no shell or package manager, `node` only at `/nodejs/bin/node` (not on `PATH`), `USER 65532`, `HEALTHCHECK` on `/api/v1/health/live`, `CMD ["dist/main.js"]`.
+4. `runtime` — `gcr.io/distroless/nodejs24-debian13:nonroot` by digest, with Debian's unused `libssl3t64` deleted (node bundles its own OpenSSL): no shell or package manager, `node` only at `/nodejs/bin/node` (not on `PATH`), `USER 65532`, `HEALTHCHECK` on `/api/v1/health/live`, `CMD ["dist/main.js"]`.
 
 Database credentials in Docker come from gitignored `docker/postgres.env` (template `*.env.example`). `docker/postgres/init/01-app-role.sh` creates the `app` role (NOSUPERUSER, password from `APP_DB_PASSWORD`, set to `app` in `compose.dev.yaml` for local dev). The password in `DATABASE_URL` must match. The migrator masks `//user:pass@` in its error output.
 
@@ -86,7 +86,7 @@ Postgres migrations in a container: `docker compose run --rm api dist/infra/data
 
 ## Auth module
 
-`src/modules/auth/` (`@module:auth`, see ADR-0006). Local email + password login, Argon2id, 15-min HS256 access JWT, rotating refresh sessions with reuse detection, progressive lockout, RBAC (`user`, `admin`).
+`src/modules/auth/`. Local email + password login, Argon2id, 15-min HS256 access JWT, rotating refresh sessions with reuse detection, progressive lockout, RBAC (`user`, `admin`).
 
 - **Endpoints** (`/api/v1`): `POST auth/login`, `POST auth/refresh`, `POST auth/logout`, `GET auth/me`, `GET users` (admin; paginated, filters `email` contains, `role` eq, `status` eq).
 - **Protected by default.** A global `JwtAuthGuard` + `RolesGuard` guard every route.
@@ -108,39 +108,39 @@ Read once at boot by `src/config/env.schema.ts` (core) and the module fragments
 required var, weak or example `*_SECRET` values and `CORS_ORIGIN=*`. Compose uses
 the same keys from `docker/api.env`.
 
-| Var                                 | Default                 | Module      | Purpose                                                                        |
-| ----------------------------------- | ----------------------- | ----------- | ------------------------------------------------------------------------------ |
-| `NODE_ENV`                          | `development`           | core        | `development`, `test` or `production`                                          |
-| `PORT`                              | `3001`                  | core        | HTTP port                                                                      |
-| `TRUST_PROXY`                       | `0`                     | core        | Express trust-proxy hop count; the examples set `1` for the BFF hop (ADR-0017) |
-| `CORS_ORIGIN`                       | `http://localhost:3000` | core        | comma-separated allowlist; never `*` in production                             |
-| `THROTTLE_TTL_MS`                   | `60000`                 | core        | rate-limit window                                                              |
-| `THROTTLE_LIMIT`                    | `100`                   | core        | requests per window per IP                                                     |
-| `LOG_LEVEL`                         | `info`                  | core        | pino level                                                                     |
-| `API_DOCS_ENABLED`                  | `false`                 | core        | serve `/api/docs` in production (always on elsewhere)                          |
-| `DATABASE_URL`                      | required in production  | db-postgres | `postgres://` URL of the non-superuser `app` role                              |
-| `POSTGRES_POOL_MAX`                 | `10`                    | db-postgres | pool size                                                                      |
-| `POSTGRES_TIMEOUT_MS`               | `3000`                  | db-postgres | connect and readiness timeout                                                  |
-| `POSTGRES_IDLE_TIMEOUT_MS`          | `30000`                 | db-postgres | idle client timeout                                                            |
-| `JWT_ACCESS_SECRET`                 | required in production  | auth        | HMAC key for access JWTs (>= 32 bytes)                                         |
-| `JWT_ISSUER`                        | `multirepo-api`         | auth        | `iss` claim                                                                    |
-| `JWT_AUDIENCE`                      | `multirepo-web`         | auth        | `aud` claim                                                                    |
-| `JWT_ACCESS_TTL_SECONDS`            | `900`                   | auth        | access token lifetime                                                          |
-| `REFRESH_IDLE_TTL_DAYS`             | `7`                     | auth        | session expiry after last use                                                  |
-| `REFRESH_FAMILY_TTL_DAYS`           | `30`                    | auth        | absolute session limit                                                         |
-| `REFRESH_GRACE_SECONDS`             | `10`                    | auth        | post-rotation replay grace (max 10)                                            |
-| `ARGON2_MEMORY_COST`                | `19456`                 | auth        | Argon2id memory (KiB)                                                          |
-| `ARGON2_TIME_COST`                  | `2`                     | auth        | Argon2id iterations                                                            |
-| `ARGON2_PARALLELISM`                | `1`                     | auth        | Argon2id lanes                                                                 |
-| `LOCKOUT_THRESHOLD`                 | `5`                     | auth        | failed logins before a lock                                                    |
-| `LOCKOUT_BASE_SECONDS`              | `60`                    | auth        | first lock length (doubles)                                                    |
-| `LOCKOUT_MAX_SECONDS`               | `900`                   | auth        | lock length cap                                                                |
-| `AUTH_REVOCATION_CACHE_TTL_SECONDS` | `15`                    | auth        | revocation cache TTL (0 disables, max 30)                                      |
-| `LOGIN_THROTTLE_LIMIT`              | `10`                    | auth        | `POST /auth/login` requests per window per IP                                  |
-| `LOGIN_THROTTLE_TTL_MS`             | `60000`                 | auth        | login throttle window                                                          |
-| `SESSION_CLEANUP_INTERVAL_MINUTES`  | `60`                    | auth        | expired-session cleanup interval                                               |
-| `SEED_ADMIN_EMAIL`                  | unset (prompts)         | auth        | `seed:admin` email                                                             |
-| `SEED_ADMIN_PASSWORD`               | unset (prompts)         | auth        | `seed:admin` password; never keep a real one in a file                         |
+| Var                                 | Default                 | Module      | Purpose                                                             |
+| ----------------------------------- | ----------------------- | ----------- | ------------------------------------------------------------------- |
+| `NODE_ENV`                          | `development`           | core        | `development`, `test` or `production`                               |
+| `PORT`                              | `3001`                  | core        | HTTP port                                                           |
+| `TRUST_PROXY`                       | `0`                     | core        | Express trust-proxy hop count; the examples set `1` for the BFF hop |
+| `CORS_ORIGIN`                       | `http://localhost:3000` | core        | comma-separated allowlist; never `*` in production                  |
+| `THROTTLE_TTL_MS`                   | `60000`                 | core        | rate-limit window                                                   |
+| `THROTTLE_LIMIT`                    | `100`                   | core        | requests per window per IP                                          |
+| `LOG_LEVEL`                         | `info`                  | core        | pino level                                                          |
+| `API_DOCS_ENABLED`                  | `false`                 | core        | serve `/api/docs` in production (always on elsewhere)               |
+| `DATABASE_URL`                      | required in production  | db-postgres | `postgres://` URL of the non-superuser `app` role                   |
+| `POSTGRES_POOL_MAX`                 | `10`                    | db-postgres | pool size                                                           |
+| `POSTGRES_TIMEOUT_MS`               | `3000`                  | db-postgres | connect and readiness timeout                                       |
+| `POSTGRES_IDLE_TIMEOUT_MS`          | `30000`                 | db-postgres | idle client timeout                                                 |
+| `JWT_ACCESS_SECRET`                 | required in production  | auth        | HMAC key for access JWTs (>= 32 bytes)                              |
+| `JWT_ISSUER`                        | `multirepo-api`         | auth        | `iss` claim                                                         |
+| `JWT_AUDIENCE`                      | `multirepo-web`         | auth        | `aud` claim                                                         |
+| `JWT_ACCESS_TTL_SECONDS`            | `900`                   | auth        | access token lifetime                                               |
+| `REFRESH_IDLE_TTL_DAYS`             | `7`                     | auth        | session expiry after last use                                       |
+| `REFRESH_FAMILY_TTL_DAYS`           | `30`                    | auth        | absolute session limit                                              |
+| `REFRESH_GRACE_SECONDS`             | `10`                    | auth        | post-rotation replay grace (max 10)                                 |
+| `ARGON2_MEMORY_COST`                | `19456`                 | auth        | Argon2id memory (KiB)                                               |
+| `ARGON2_TIME_COST`                  | `2`                     | auth        | Argon2id iterations                                                 |
+| `ARGON2_PARALLELISM`                | `1`                     | auth        | Argon2id lanes                                                      |
+| `LOCKOUT_THRESHOLD`                 | `5`                     | auth        | failed logins before a lock                                         |
+| `LOCKOUT_BASE_SECONDS`              | `60`                    | auth        | first lock length (doubles)                                         |
+| `LOCKOUT_MAX_SECONDS`               | `900`                   | auth        | lock length cap                                                     |
+| `AUTH_REVOCATION_CACHE_TTL_SECONDS` | `15`                    | auth        | revocation cache TTL (0 disables, max 30)                           |
+| `LOGIN_THROTTLE_LIMIT`              | `10`                    | auth        | `POST /auth/login` requests per window per IP                       |
+| `LOGIN_THROTTLE_TTL_MS`             | `60000`                 | auth        | login throttle window                                               |
+| `SESSION_CLEANUP_INTERVAL_MINUTES`  | `60`                    | auth        | expired-session cleanup interval                                    |
+| `SEED_ADMIN_EMAIL`                  | unset (prompts)         | auth        | `seed:admin` email                                                  |
+| `SEED_ADMIN_PASSWORD`               | unset (prompts)         | auth        | `seed:admin` password; never keep a real one in a file              |
 
 ## Local conventions
 

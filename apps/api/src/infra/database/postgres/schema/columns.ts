@@ -6,7 +6,7 @@ import { RECORD_STATUSES } from '../../core/record-status';
  * generated app-side; timestamps and `recordStatus` are maintained by the
  * repository (logical delete, hidden from every read through the port).
  * Unique constraints MUST be named `<table>_<column>_unique` so the adapter can
- * report the conflicting field (ADR-0005).
+ * report the conflicting field.
  */
 export const baseColumns = {
   id: uuid('id').primaryKey(),

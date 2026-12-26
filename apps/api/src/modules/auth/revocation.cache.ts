@@ -5,7 +5,7 @@ import type { AuthConfig } from './auth.env';
 /**
  * ponytail: per-process revocation cache — a second instance keeps its own
  * copy, so revocation propagates after at most the TTL; move to Redis when
- * the API scales horizontally (documented in ADR-0006).
+ * the API scales horizontally.
  */
 @Injectable()
 export class RevocationCache {

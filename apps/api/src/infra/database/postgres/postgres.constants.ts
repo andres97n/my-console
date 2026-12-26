@@ -27,7 +27,7 @@ export const UNAVAILABLE_MESSAGE_MARKERS: readonly string[] = [
   'Client has encountered a connection error',
 ];
 
-/** Unique constraints must be named `<table>_<column>_unique` (ADR-0005). */
+/** Unique constraints must be named `<table>_<column>_unique`. */
 export const UNIQUE_SUFFIX = '_unique';
 
 /** Fields a caller may never write: identity, timestamps and record status are adapter-owned. */

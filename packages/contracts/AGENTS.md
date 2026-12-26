@@ -15,7 +15,7 @@ them. The full flow is in [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md#co
 - `src/pagination` — `PageQuery`, `paginated`
 - `src/filters` — `filterSpec`, `FilterOps`
 - `src/health` — `Health`
-- `src/auth` — `Role`, `LoginInput`, `Password`, `MeResponse` (prunable)
+- `src/auth` — `Role`, `LoginInput`, `Password`, `MeResponse`
 
 `src/index.ts` re-exports everything except `auth`.
 
@@ -28,6 +28,6 @@ them. The full flow is in [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md#co
 
 ## Notes
 
-- `auth` is a prunable module: it is imported by no other module and is not
+- `auth` is a module: it is imported by no other module and is not
   re-exported from `src/index.ts`.
 - `zod` is a peer dependency; apps own the zod version.
