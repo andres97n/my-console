@@ -4,9 +4,8 @@ Do and don't, per area. The short list is in [AGENTS.md](../AGENTS.md#rules-for-
 
 ## General
 
-- **Do** keep the base generic. A change that only fits one kind of project goes to that project.
 - **Do** keep every gate green on each commit: `pnpm lint`, `pnpm typecheck`, `pnpm test:coverage`, `pnpm build`.
-- **Do** put a module's code in shared files only inside its `@module:<name>` regions, then run `pnpm modules:check`.
+- **Do** keep `modules.json` current (module paths, deps and env), then run `pnpm modules:check`.
 - **Don't** start dev servers or watchers by hand to verify something; use the tests, `pnpm docker:smoke` or a [live check](#live-verification).
 - **Don't** commit or push unless the user asks.
 
@@ -15,7 +14,7 @@ Do and don't, per area. The short list is in [AGENTS.md](../AGENTS.md#rules-for-
 - **Do** build DTOs from contract schemas (`createZodDto`) and annotate responses with `@ZodResponse`.
 - **Do** throw Nest HTTP exceptions or `DbError`s; the global filter turns them into the envelope.
 - **Do** add new env vars to a Zod fragment, `.env.example` and the [Environment](../apps/api/AGENTS.md#environment) table together.
-- **Do** mark public routes with `@Public()` and admin routes with `@Roles('admin')` when `auth` is on.
+- **Do** mark public routes with `@Public()` and admin routes with `@Roles('admin')`.
 - **Don't** read `process.env` in app code; inject `APP_CONFIG`. Only `src/config/` and the standalone CLIs (`migrate.ts`, `seed-admin.ts`) read it.
 - **Don't** import `passport`, `class-validator`, `class-transformer` or `bcrypt`.
 
@@ -32,7 +31,7 @@ Do and don't, per area. The short list is in [AGENTS.md](../AGENTS.md#rules-for-
 
 - **Do** define every HTTP request and response shape here first, with colocated tests.
 - **Do** add a `tsdown.config.ts` entry and an `exports` subpath for a new folder; `pnpm --filter @repo/contracts check:exports` must pass.
-- **Don't** import from api or web, or re-export a prunable module (`auth`) from `src/index.ts`.
+- **Don't** import from api or web, or re-export a module (`auth`) from `src/index.ts`.
 
 ## ui
 
@@ -47,7 +46,7 @@ Do and don't, per area. The short list is in [AGENTS.md](../AGENTS.md#rules-for-
 - **Do** keep coverage ≥ 85% on `infra/database/**`.
 - **Do** generate Postgres migrations with `pnpm --filter api db:generate` and apply them with `pnpm --filter api db:migrate`.
 - **Don't** run migrations on boot.
-- **Don't** wire both engines in one app without an ADR.
+- **Don't** add a second database engine without an ADR.
 
 ## Security
 

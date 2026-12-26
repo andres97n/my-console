@@ -8,7 +8,7 @@ Include the affected path or endpoint, the steps to reproduce and the impact. Yo
 
 ## Supported versions
 
-Only the latest release on `main`, and `develop` while it is in progress, get security fixes. Projects forked from this boilerplate pull fixes selectively, using the `Security` sections of `CHANGELOG.md`.
+Only the latest release on `main`, and `develop` while it is in progress, get security fixes.
 
 ## Secure defaults
 
@@ -17,15 +17,15 @@ The full list is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#key-behaviours) 
 - **Config:** env is validated at boot. Production rejects weak or example secrets and `CORS_ORIGIN=*`.
 - **Credentials:** passwords use Argon2id. Refresh tokens are opaque, rotated and stored hashed. The browser only gets an encrypted httpOnly session cookie.
 - **Logs:** they never contain secrets. Authorization headers, cookies, passwords, tokens and connection-string credentials are redacted.
-- **Containers (ADR-0012):**
+- **Containers:**
   - Images run as non-root, with no package manager and no source or `.env` files.
   - Base images are pinned by digest.
-  - Database credentials come only from gitignored env files, the app uses a least-privilege DB user.
+  - Database credentials come only from gitignored env files, and the app uses a least-privilege DB user.
 - **Supply chain:** dependencies are pinned exactly, `minimumReleaseAge` holds back fresh releases, and install scripts are opt-in.
 
 ## Blocking severities
 
-CI runs these through the reusable workflows in [`andres97n/platform-config`](https://github.com/andres97n/platform-config) (ADR-0013). Each check runs on every pull request and every push to `develop` and `main`.
+CI runs these through the reusable workflows in [`andres97n/platform-config`](https://github.com/andres97n/platform-config). Each check runs on every pull request and every push to `develop` and `main`.
 
 | Tool                             | Scope                                                 | Blocks on                                                                            |
 | -------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------ |

@@ -26,8 +26,8 @@ RUN pnpm exec turbo run build --filter=api
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm --filter=api deploy --prod --legacy /prod/api
 
 FROM ${RUNTIME_IMAGE} AS runtime
-# Distroless: no shell, no package manager, no Debian userland (drops the OS CVEs of trixie-slim; ADR-0014).
-# node bundles its own OpenSSL: drop Debian's unused libssl3t64 and its CVEs (ADR-0016).
+# Distroless: no shell, no package manager, no Debian userland (drops the OS CVEs of trixie-slim).
+# node bundles its own OpenSSL: drop Debian's unused libssl3t64 and its CVEs.
 USER 0
 RUN ["/nodejs/bin/node", "-e", "const fs=require('node:fs');const hits=fs.globSync(['/usr/lib/*-linux-gnu/{libssl.so.3,libcrypto.so.3,engines-3,ossl-modules}','/usr/share/doc/libssl3t64','/usr/share/lintian/overrides/libssl3t64','/var/lib/dpkg/status.d/libssl3t64*']);if(!hits.length)process.exit(1);for(const p of hits)fs.rmSync(p,{recursive:true,force:true})"]
 ENV NODE_ENV=production PORT=3001

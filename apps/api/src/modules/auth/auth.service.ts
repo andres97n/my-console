@@ -34,7 +34,7 @@ export class AuthService {
    * of a second rotation (PRD FR-2.4 / FR-2.8).
    *
    * ponytail: per-process; a second api instance misses the entry and falls back to the
-   * re-rotate path. Move to Redis with the revocation cache (ADR-0006) when scaling out.
+   * re-rotate path. Move to Redis with the revocation cache when scaling out.
    */
   private readonly graceSuccessors = new Map<string, { pair: TokenPair; expiresAtMs: number }>();
 

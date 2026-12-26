@@ -3,7 +3,7 @@ import { baseColumns } from '../../../infra/database/postgres/schema/columns';
 
 /**
  * Auth users table. `id`/timestamps come from `baseColumns`; the unique
- * constraint follows the `<table>_<column>_unique` naming rule (ADR-0005) so
+ * constraint follows the `<table>_<column>_unique` naming rule so
  * conflicts report the `email` field.
  */
 export const users = pgTable(

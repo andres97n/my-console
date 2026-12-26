@@ -21,21 +21,17 @@ pnpm --filter @repo/contracts build             # dev servers read the built con
 pnpm dev                                        # api :3001, web :3000
 ```
 
-- `pnpm build` needs `API_URL` in `apps/web/.env.local`, plus `APP_ORIGIN` and `SESSION_SECRET` (at least 32 bytes) with the auth module. `next build` runs in production mode, which rejects a secret containing `example`, so replace the example value in the copied file. See [apps/web](apps/web/AGENTS.md#environment).
+- `pnpm build` needs `API_URL` in `apps/web/.env.local`, plus `APP_ORIGIN` and `SESSION_SECRET` (at least 32 bytes). `next build` runs in production mode, which rejects a secret containing `example`, so replace the example value in the copied file. See [apps/web](apps/web/AGENTS.md#environment).
 
 - Health: http://localhost:3001/api/v1/health/ready and http://localhost:3000/api/health. OpenAPI: http://localhost:3001/api/docs.
-- First admin (auth module): `pnpm --filter api seed:admin`, then log in at http://localhost:3000/login.
+- First admin: `pnpm --filter api seed:admin`, then log in at http://localhost:3000/login.
 - Without `JWT_ACCESS_SECRET` the api signs with a per-process dev key (sessions end on restart). Production requires a real one.
-
-## Choosing modules
-
-The selection is fixed: `db-postgres` + `auth` ([ADR-0021](docs/adr/0021-scaffold-my-console.md)). See `modules.json`.
 
 ## Scripts
 
 | Script                                         | What                                                  |
 | ---------------------------------------------- | ----------------------------------------------------- |
-| `pnpm dev` / `pnpm dev:db`                     | apps in watch mode / selected DB via compose.dev.yaml |
+| `pnpm dev` / `pnpm dev:db`                     | apps in watch mode / database via compose.dev.yaml    |
 | `pnpm build`                                   | build every workspace                                 |
 | `pnpm lint` / `pnpm typecheck`                 | ESLint (0 warnings) / strict `tsc`                    |
 | `pnpm test` / `pnpm test:coverage`             | Vitest / with coverage thresholds (CI)                |
@@ -44,16 +40,16 @@ The selection is fixed: `db-postgres` + `auth` ([ADR-0021](docs/adr/0021-scaffol
 | `pnpm test:scripts`                            | `node:test` for `scripts/`                            |
 | `pnpm format` / `pnpm format:check`            | Prettier write / check                                |
 | `pnpm docs:check`                              | links, anchors, `pnpm` scripts, env tables, ADR index |
-| `pnpm modules:check`                           | module manifest and marker regions                    |
+| `pnpm modules:check`                           | module manifest                                       |
 | `pnpm modules:list`                            | modules and the current selection                     |
 | `pnpm docker:smoke`                            | build and run the stack, check it, tear down          |
 | `pnpm perf:*`                                  | performance budgets (see below)                       |
 | `pnpm --filter api db:generate` / `db:migrate` | Postgres migrations (explicit step)                   |
-| `pnpm --filter api seed:admin`                 | create the first admin (auth)                         |
+| `pnpm --filter api seed:admin`                 | create the first admin                                |
 
 ## Run with Docker
 
-Production-like stack (api, web and PostgreSQL) from `compose.yaml`. See ADR-0012.
+Production-like stack (api, web and PostgreSQL) from `compose.yaml`.
 
 ```bash
 cp docker/api.env.example docker/api.env   # fill JWT_ACCESS_SECRET (openssl rand -base64 48)
@@ -78,7 +74,7 @@ The api connects as the least-privilege `app` user. Never reuse the example pass
 
 ## Performance budgets
 
-`perf-budgets.json` sets, per project, first-load client JS per route (gzip KB), Lighthouse CI minimum scores and Docker image sizes. Values come from the measured baseline in [docs/perf/baseline.md](docs/perf/baseline.md), and the policy is [ADR-0015](docs/adr/0015-performance-budget-policy.md). You can raise a budget in a PR that gives the reason. The schema forbids removing a section or setting a budget to 0 or `null`.
+`perf-budgets.json` sets, per project, first-load client JS per route (gzip KB), Lighthouse CI minimum scores and Docker image sizes. Values come from the measured baseline in [docs/perf/baseline.md](docs/perf/baseline.md). You can raise a budget in a PR that gives the reason. The schema forbids removing a section or setting a budget to 0 or `null`.
 
 ```bash
 pnpm perf:check                                # schema + lighthouserc files in sync
@@ -89,11 +85,11 @@ pnpm perf:config write                         # regenerate lighthouserc*.json a
 pnpm perf:api                                  # optional: p50/p95/p99 against a running api (not in CI)
 ```
 
-Lighthouse runs in `warn` mode: a low score annotates the PR but does not fail it. To make it blocking, set `"lighthouse": { "mode": "error" }` and run `pnpm perf:config write`, after the calibration in ADR-0015.
+Lighthouse runs in `warn` mode: a low score annotates the PR but does not fail it. To make it blocking, set `"lighthouse": { "mode": "error" }` and run `pnpm perf:config write`, once 10 green `main` runs show stable scores.
 
 ## More
 
 - [AGENTS.md](AGENTS.md): instructions for AI agents (and a fast map for humans).
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/DEVELOPMENT-RULES.md](docs/DEVELOPMENT-RULES.md) · [docs/FORKING.md](docs/FORKING.md)
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/DEVELOPMENT-RULES.md](docs/DEVELOPMENT-RULES.md)
 - [docs/adr/](docs/adr/README.md): decision records.
 - [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)

@@ -1,6 +1,6 @@
 # apps/web
 
-Next.js 16 (App Router, RSC) web app, the BFF for the optional `auth` module
+Next.js 16 (App Router, RSC) web app, the BFF for the `auth` module
 (see "Auth (BFF)"). It has validated server-only env, a typed server API client built on `@repo/contracts`, uniform error
 handling, a health route, security headers and a tested CSP strategy that keeps
 static routes static.
@@ -47,9 +47,9 @@ Rules:
   `unsafe-eval` in production (development only).
 - Static routes stay static (○). They get the nonce-less policy with the
   documented `script-src 'self' 'unsafe-inline'` fallback (Next emits inline
-  scripts on prerendered pages; see `src/lib/csp.ts` and ADR-0008).
+  scripts on prerendered pages; see `src/lib/csp.ts`).
 - Unknown URLs render `app/global-not-found.tsx` per request (ƒ), so they get
-  the nonce (ADR-0010). Do not replace it with a catch-all route (`typedRoutes` would
+  the nonce. Do not replace it with a catch-all route (`typedRoutes` would
   accept any href) or make `not-found.tsx` dynamic (every page turns ƒ).
 - A client component that imports `@repo/contracts` must import
   `lib/zod-jitless` first, or Zod probes `eval` and the CSP reports it.
@@ -62,7 +62,7 @@ Rules:
 
 ## Auth (BFF)
 
-`@module:auth`, see ADR-0009. Tokens exist only inside the encrypted session
+Tokens exist only inside the encrypted session
 cookie; they never reach a response body or the RSC payload.
 
 | Concern                             | Where                                         |
@@ -164,19 +164,19 @@ pnpm test:e2e:web:ui             # root: same, in Playwright UI mode for local d
 
 ## Docker image
 
-`Dockerfile` (build from the repo root: `docker build -f apps/web/Dockerfile .`; ADR-0012):
+`Dockerfile` (build from the repo root: `docker build -f apps/web/Dockerfile .`):
 
 1. `pruner` — `turbo prune web --docker`.
 2. `deps` — `pnpm fetch` + `pnpm install --offline --frozen-lockfile` (store cache mount).
 3. `build` — `turbo run build --filter=web` with build-only env: `APP_ORIGIN` (build arg, baked into `serverActions.allowedOrigins`), `API_URL=http://api:3001` and a placeholder `SESSION_SECRET` that never reaches the runtime stage.
-4. `runtime` — `gcr.io/distroless/nodejs24-debian13:nonroot` by digest (ADR-0014), with Debian's unused `libssl3t64` deleted (ADR-0016; node bundles its own OpenSSL), `.next/standalone` + `.next/static`, `HOSTNAME=0.0.0.0`, `USER 65532`, `HEALTHCHECK` via `/nodejs/bin/node` on `/api/health`, `CMD ["apps/web/server.js"]`.
+4. `runtime` — `gcr.io/distroless/nodejs24-debian13:nonroot` by digest, with Debian's unused `libssl3t64` deleted (node bundles its own OpenSSL), `.next/standalone` + `.next/static`, `HOSTNAME=0.0.0.0`, `USER 65532`, `HEALTHCHECK` via `/nodejs/bin/node` on `/api/health`, `CMD ["apps/web/server.js"]`.
 
 There is no `public/` folder; add a `COPY` for it in the runtime stage when one appears.
 
 ## Writing E2E tests
 
 - Specs live in `e2e/auth/` (auth project only), `e2e/no-auth/` (no-auth project only) and `e2e/shared/` (both). `playwright.config.ts` picks exactly one project by whether `src/app/(auth)` exists, so a spec in the wrong folder never runs in the wrong project.
-- `auth/` is removed when the auth module is pruned. `shared/` and `fixtures.ts` must never import from `auth/`.
+- `shared/` and `fixtures.ts` must never import from `auth/`.
 - Import `test` and `expect` from `../fixtures` (not from `@playwright/test`). The auto `violations` fixture fails any test that causes a CSP violation or an uncaught page error.
 - Each test creates its own user with `createUser()` from `e2e/auth/users.ts` (runs the built `seed:admin`). Never share users between tests; tests must not depend on order.
 - Use `login(page, email, password)` and `GENERIC_ERROR` from `auth/users.ts` for the login form.
@@ -196,6 +196,6 @@ There is no `public/` folder; add a `COPY` for it in the runtime stage when one 
 
 ## Decisions
 
-- CSP strategy for static vs dynamic routes: `docs/adr/0008-csp-static-vs-dynamic-routes.md`
-  (written after M08; `src/lib/csp.ts` and `src/proxy.ts` carry the short
+- CSP strategy for static vs dynamic routes: the header comment of `src/lib/csp.ts`
+  (`src/lib/csp.ts` and `src/proxy.ts` carry the short
   version).

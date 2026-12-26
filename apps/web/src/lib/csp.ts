@@ -3,7 +3,7 @@
  * both `next.config.ts` (static routes) and `src/proxy.ts` (dynamic routes) can
  * use them and unit tests can run without a Next runtime.
  *
- * Strategy (ADR-0008):
+ * Strategy:
  * - Dynamic routes get a per-request nonce (`script-src 'self' 'nonce-…'
  *   'strict-dynamic'`) generated in `src/proxy.ts`.
  * - Static routes stay static: a nonce would force dynamic rendering, so the
@@ -18,7 +18,7 @@
  *   CSP-compatible allowance is `'unsafe-inline'`, so the static policy is
  *   `script-src 'self' 'unsafe-inline'`. Trade-off: a static route's inline
  *   scripts could be injected by an HTML-level XSS; the strict nonce policy
- *   applies on every dynamic route. Recorded in the result file and ADR-0008.
+ *   applies on every dynamic route.
  */
 
 export interface CspOptions {

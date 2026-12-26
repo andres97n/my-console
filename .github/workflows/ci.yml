@@ -1,6 +1,6 @@
 # CI for my-console. The jobs call the reusable workflows in andres97n/platform-config,
 # pinned by commit SHA (Renovate proposes upgrades). Project logic lives in scripts/:
-# ci-prepare.mjs (install, env files) and audit-gate.mjs (audit + exception expiry). See ADR-0013.
+# ci-prepare.mjs (install, env files) and audit-gate.mjs (audit + exception expiry).
 #
 # Every PR and push runs the fixed selection of this project (postgres + auth).
 # Branch protection requires only `ci-ok`.
