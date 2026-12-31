@@ -17,8 +17,8 @@ describe('auth env fragment', () => {
   it('applies the documented defaults', () => {
     const config = authEnvFragment.parse({});
     expect(config.JWT_ACCESS_SECRET).toBeUndefined();
-    expect(config.JWT_ISSUER).toBe('multirepo-api');
-    expect(config.JWT_AUDIENCE).toBe('multirepo-web');
+    expect(config.JWT_ISSUER).toBe('my-console-api');
+    expect(config.JWT_AUDIENCE).toBe('my-console-web');
     expect(config.JWT_ACCESS_TTL_SECONDS).toBe(900);
     expect(config.REFRESH_IDLE_TTL_DAYS).toBe(7);
     expect(config.REFRESH_FAMILY_TTL_DAYS).toBe(30);
