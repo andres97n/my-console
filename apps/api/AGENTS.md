@@ -123,8 +123,8 @@ the same keys from `docker/api.env`.
 | `POSTGRES_TIMEOUT_MS`               | `3000`                  | db-postgres | connect and readiness timeout                                       |
 | `POSTGRES_IDLE_TIMEOUT_MS`          | `30000`                 | db-postgres | idle client timeout                                                 |
 | `JWT_ACCESS_SECRET`                 | required in production  | auth        | HMAC key for access JWTs (>= 32 bytes)                              |
-| `JWT_ISSUER`                        | `multirepo-api`         | auth        | `iss` claim                                                         |
-| `JWT_AUDIENCE`                      | `multirepo-web`         | auth        | `aud` claim                                                         |
+| `JWT_ISSUER`                        | `my-console-api`        | auth        | `iss` claim                                                         |
+| `JWT_AUDIENCE`                      | `my-console-web`        | auth        | `aud` claim                                                         |
 | `JWT_ACCESS_TTL_SECONDS`            | `900`                   | auth        | access token lifetime                                               |
 | `REFRESH_IDLE_TTL_DAYS`             | `7`                     | auth        | session expiry after last use                                       |
 | `REFRESH_FAMILY_TTL_DAYS`           | `30`                    | auth        | absolute session limit                                              |
