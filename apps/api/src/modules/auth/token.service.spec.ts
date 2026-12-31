@@ -33,8 +33,8 @@ function craft(
     sub: CLAIMS.sub,
     roles: CLAIMS.roles,
     sid: CLAIMS.sid,
-    iss: 'multirepo-api',
-    aud: 'multirepo-web',
+    iss: 'my-console-api',
+    aud: 'my-console-web',
     iat: nowSeconds,
     exp: nowSeconds + 900,
     ...payloadOverrides,
@@ -50,7 +50,7 @@ describe('TokenService (AC-M06.13)', () => {
 
   it('rejects alg:none tokens', () => {
     const head = encodeSegment({ alg: 'none', typ: 'JWT' });
-    const body = encodeSegment({ ...CLAIMS, iss: 'multirepo-api', aud: 'multirepo-web' });
+    const body = encodeSegment({ ...CLAIMS, iss: 'my-console-api', aud: 'my-console-web' });
     expect(service().verifyAccess(`${head}.${body}.`)).toBeNull();
   });
 

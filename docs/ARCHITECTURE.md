@@ -38,10 +38,10 @@ Principles:
 | Contracts | Zod 4, built with tsdown (ESM + CJS)                                                                           |
 | UI        | Tailwind v4, Radix/shadcn, class-variance-authority, tailwind-merge, lucide-react                              |
 | Data      | PostgreSQL 17, Drizzle + pg; PGlite in tests                                                                   |
-| Quality   | Vitest + v8 coverage, Playwright, ESLint flat config, Prettier, husky + lint-staged                            |
+| Quality   | Vitest + v8 coverage, Playwright, Bun 1.5 (lint, fmt, check), husky + lint-staged                              |
 | Ops       | Docker multi-stage `turbo prune` images (distroless, non-root, HEALTHCHECK), GitHub Actions, Renovate, LHCI    |
 
-Deliberately excluded: class-validator and class-transformer (Zod replaces them), passport (plain guards are enough), bcrypt (Argon2id), eslint-plugin-prettier (Prettier runs on its own).
+Deliberately excluded: class-validator and class-transformer (Zod replaces them), passport (plain guards are enough), bcrypt (Argon2id), eslint-plugin-prettier (`bun fmt` runs on its own).
 
 ### Optional integrations (documented, not installed)
 
@@ -159,7 +159,7 @@ Checklist for a new feature:
 
 1. Contract first: schemas in `packages/contracts/src/<name>/`, then `pnpm --filter @repo/contracts build`.
 2. Repository port in `apps/api/src/modules/<name>/<name>.repository.ts` (abstract class; adapters map driver errors to `DbError`s).
-3. The adapter goes in `modules/<name>/postgres/`. ESLint allows driver imports only there.
+3. The adapter goes in `modules/<name>/postgres/`. The lint config allows driver imports only there.
 4. Bind the adapter to the port in the feature module and import that module in `app.module.ts`.
 5. Postgres tables: export them from `src/infra/database/postgres/schema/`, then run the api `db:generate` and `db:migrate` scripts.
 6. Vitest: add the new `src/modules/<name>/**` glob to the coverage `include` in `apps/api/vitest.config.mts`.

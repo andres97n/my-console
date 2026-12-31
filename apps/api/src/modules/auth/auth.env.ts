@@ -10,8 +10,8 @@ export const authEnvFragment = z.object({
   // (composeEnvSchema only flags undefined values), so the secret stays
   // optional outside production and required inside it, like `MONGO_URI`.
   JWT_ACCESS_SECRET: z.string().min(32).optional().meta({ requiredInProduction: true }),
-  JWT_ISSUER: z.string().min(1).default('multirepo-api'),
-  JWT_AUDIENCE: z.string().min(1).default('multirepo-web'),
+  JWT_ISSUER: z.string().min(1).default('my-console-api'),
+  JWT_AUDIENCE: z.string().min(1).default('my-console-web'),
   JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(1).default(900),
   REFRESH_IDLE_TTL_DAYS: z.coerce.number().int().min(1).default(7),
   REFRESH_FAMILY_TTL_DAYS: z.coerce.number().int().min(1).default(30),
