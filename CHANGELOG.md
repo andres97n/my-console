@@ -6,6 +6,10 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 Update from `multirepo-final` 1.2.2 to 1.4.1 ([M01](docs/milestones/M01-boilerplate-1.4.1.md)). Run `pnpm install` after pulling.
 
+### Release
+
+- 13:00: released as `v0.2.0`, published to `develop` and `main` through pull requests with CI green (25e4f1a).
+
 ### Security
 
 - `minimatch` moves to 11.0.25 and `ws` to 8.23.4 (GHSA-p9q2-3w37-w9wr, GHSA-8862-65x6-997w; b8db43a).
