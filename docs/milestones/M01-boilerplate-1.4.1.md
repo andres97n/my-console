@@ -2,7 +2,7 @@
 
 | Field      | Value                                             |
 | ---------- | ------------------------------------------------- |
-| Status     | In progress                                       |
+| Status     | Done                                              |
 | Depends on | —                                                 |
 | ADR        | [ADR-0002](../adr/0002-adopt-bun-static-tools.md) |
 
@@ -26,13 +26,13 @@ The project takes what `multirepo-final` released between 1.2.2 and 1.4.1: the d
 ## Tasks
 
 - [x] Cherry-pick the `minimatch` and `ws` patch (`41738bb`) and pass the audit gate.
-- [ ] Add `bun` as a pinned root devDependency and allow its install script.
-- [ ] Switch the `format`, `format:check`, `lint` and `typecheck` scripts.
-- [ ] Switch lint-staged, `docs:check` and the formatting step of `modules:apply`, with a test.
-- [ ] Remove the unused `prettier`, `eslint` and `typescript` entries.
-- [ ] Rename the JWT issuer and audience.
-- [ ] Set `boilerplate.version` to `1.4.1`.
-- [ ] Update the docs and the CHANGELOG.
+- [x] Add `bun` as a pinned root devDependency and allow its install script.
+- [x] Switch the `format`, `format:check`, `lint` and `typecheck` scripts.
+- [x] Switch lint-staged, `docs:check` and the formatting step of `modules:apply`, with a test.
+- [x] Remove the unused `prettier`, `eslint` and `typescript` entries.
+- [x] Rename the JWT issuer and audience.
+- [x] Set `boilerplate.version` to `1.4.1`.
+- [x] Update the docs and the CHANGELOG.
 
 ## Acceptance criteria
 
@@ -61,3 +61,9 @@ node scripts/audit-gate.mjs
 pnpm docker:smoke
 pnpm test:e2e:web
 ```
+
+## Results (2026-12-31)
+
+- All acceptance criteria were checked locally on Windows. No CI run on this branch yet, so Bun on Linux is unverified here.
+- `pnpm test:coverage`, `test:e2e` (41), `test:scripts` (100), `test:e2e:web` (14) and `docker:smoke` pass, and a seeded `drizzle-orm` import fails `pnpm lint`.
+- `pnpm perf:images` reports the api image at 249.4 MB against a 241 MB budget. The script marks it advisory on a containerd image store, and the runtime images contain no Bun; CI is the gate.
