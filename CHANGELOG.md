@@ -2,9 +2,13 @@
 
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.2.1] - 2026-12-31
 
 Update from `multirepo-final` 1.4.1 to 1.4.2.
+
+### Release
+
+- 14:09: version 0.2.1 prepared; tag `v0.2.1` follows the merge into `main` (5bad7d0).
 
 ### Changed
 
