@@ -4,6 +4,7 @@ One file per decision, numbered in order. ADRs are immutable: to change a decisi
 
 `pnpm docs:check` fails if an ADR file is missing from this table.
 
-| ADR                                   | Title                  | Status   | Date       |
-| ------------------------------------- | ---------------------- | -------- | ---------- |
-| [0001](./0001-scaffold-my-console.md) | Scaffold of my-console | Accepted | 2026-12-25 |
+| ADR                                      | Title                                       | Status   | Date       |
+| ---------------------------------------- | ------------------------------------------- | -------- | ---------- |
+| [0001](./0001-scaffold-my-console.md)    | Scaffold of my-console                      | Accepted | 2026-12-25 |
+| [0002](./0002-adopt-bun-static-tools.md) | Adopt `bun fmt`, `bun lint` and `bun check` | Accepted | 2026-12-31 |

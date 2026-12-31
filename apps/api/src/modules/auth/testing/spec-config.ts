@@ -8,8 +8,8 @@ import type { AuthConfig } from '../auth.env';
 export function authTestConfig(overrides: Partial<AuthConfig> = {}): AuthConfig {
   return {
     JWT_ACCESS_SECRET: 'unit-test-jwt-secret-0123456789-abcdefghij',
-    JWT_ISSUER: 'multirepo-api',
-    JWT_AUDIENCE: 'multirepo-web',
+    JWT_ISSUER: 'my-console-api',
+    JWT_AUDIENCE: 'my-console-web',
     JWT_ACCESS_TTL_SECONDS: 900,
     REFRESH_IDLE_TTL_DAYS: 7,
     REFRESH_FAMILY_TTL_DAYS: 30,
