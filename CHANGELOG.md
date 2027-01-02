@@ -2,14 +2,18 @@
 
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2027-01-01
 
 Update from `multirepo-final` 1.4.2 to 2.0.0 ([M03](docs/milestones/M03-boilerplate-2.0.0.md)). Breaking for existing installs: a 17 data volume does not start on 18.
 
+### Release
+
+- 20:55: version 0.3.0 prepared; tag `v0.3.0` follows the merge into `main` (afc85fa, 1ae4051).
+
 ### Changed
 
-- Documented a local-only test admin for agents, kept in the untracked `apps/api/.env.seed.local` (`apps/api/AGENTS.md`).
-- The compose files run PostgreSQL 18 and mount the volume at `/var/lib/postgresql` ([ADR-0004](docs/adr/0004-postgres-18.md)). To keep the development data, dump **before** you pull this change:
+- Documented a local-only test admin for agents, kept in the untracked `apps/api/.env.seed.local` (`apps/api/AGENTS.md`; 1ae4051).
+- The compose files run PostgreSQL 18 and mount the volume at `/var/lib/postgresql` ([ADR-0004](docs/adr/0004-postgres-18.md); afc85fa). To keep the development data, dump **before** you pull this change:
 
   ```bash
   docker compose -f compose.dev.yaml up -d --wait postgres
