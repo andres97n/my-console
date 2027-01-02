@@ -2,6 +2,12 @@
 
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Documented how to run the api against Neon as hosted PostgreSQL; no code or dependency change ([ADR-0003](docs/adr/0003-neon-hosted-postgres.md), [M02](docs/milestones/M02-neon-postgres.md); 1001040).
+
 ## [0.2.1] - 2026-12-31
 
 Update from `multirepo-final` 1.4.1 to 1.4.2.
