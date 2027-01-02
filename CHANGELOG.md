@@ -2,7 +2,13 @@
 
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.2.2] - 2027-01-01
+
+Hosted PostgreSQL on Neon; documentation only.
+
+### Release
+
+- 19:41: version 0.2.2 prepared; tag `v0.2.2` follows the merge into `main` (1001040).
 
 ### Added
 
