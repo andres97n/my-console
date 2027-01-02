@@ -8,6 +8,7 @@ Update from `multirepo-final` 1.4.2 to 2.0.0 ([M03](docs/milestones/M03-boilerpl
 
 ### Changed
 
+- Documented a local-only test admin for agents, kept in the untracked `apps/api/.env.seed.local` (`apps/api/AGENTS.md`).
 - The compose files run PostgreSQL 18 and mount the volume at `/var/lib/postgresql` ([ADR-0004](docs/adr/0004-postgres-18.md)). To keep the development data, dump **before** you pull this change:
 
   ```bash

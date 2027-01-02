@@ -59,6 +59,7 @@ api conventions.
 - New repository: extend `PostgresRepository`, pass its field whitelist. Non-whitelisted filter/sort fields are 400.
 - `runRepositoryContract` (`infra/database/core/testing/repository.contract.ts`) proves that an adapter of the core `Repository` port behaves correctly, using its own sample entity (`Widget`). A feature repository tests its own adapters with its own spec, as auth does (`modules/auth/postgres/*.spec.ts`).
 - Local DB: `pnpm dev:db` starts PostgreSQL via compose.dev.yaml. Tests use PGlite.
+- Test user (local DB only): `apps/api/.env.seed.local` (untracked) holds the local `DATABASE_URL` and the admin's `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`. `apps/api/.env` may point at Neon, so load that file into the shell (`set -a; . apps/api/.env.seed.local; set +a`) before you run the api or `seed:admin`; run `seed:admin` again after recreating the volume. If the file is missing, create it with a random password. Never print the password.
 - Postgres repositories: extend `PostgresRepository(db, table, fields)` with a table that
   spreads `baseColumns`; name unique constraints `<table>_<column>_unique` so conflicts
   report the field. Tests run the contract on PGlite (`testing/pglite.ts`).
