@@ -2,6 +2,38 @@
 
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+Update from `multirepo-final` 1.4.2 to 2.0.0 ([M03](docs/milestones/M03-boilerplate-2.0.0.md)). Breaking for existing installs: a 17 data volume does not start on 18.
+
+### Changed
+
+- Documented a local-only test admin for agents, kept in the untracked `apps/api/.env.seed.local` (`apps/api/AGENTS.md`).
+- The compose files run PostgreSQL 18 and mount the volume at `/var/lib/postgresql` ([ADR-0004](docs/adr/0004-postgres-18.md)). To keep the development data, dump **before** you pull this change:
+
+  ```bash
+  docker compose -f compose.dev.yaml up -d --wait postgres
+  docker compose -f compose.dev.yaml exec postgres pg_dump -U postgres -d app -Fc -f /tmp/app.dump
+  docker compose -f compose.dev.yaml cp postgres:/tmp/app.dump ./app.dump
+  ```
+
+  Remove the old volume (this deletes its data). For development it is `my-console_postgres-data`; `docker volume ls` shows it:
+
+  ```bash
+  docker compose -f compose.dev.yaml down
+  docker volume rm my-console_postgres-data
+  ```
+
+  Pull the change, then start 18. To restore, wait until `pg_isready -h 127.0.0.1` succeeds inside the container, then:
+
+  ```bash
+  docker compose -f compose.dev.yaml up -d --wait postgres
+  docker compose -f compose.dev.yaml cp ./app.dump postgres:/tmp/app.dump
+  docker compose -f compose.dev.yaml exec postgres pg_restore -U postgres -d app --exit-on-error /tmp/app.dump
+  ```
+
+  The dump covers the `app` database only. In Git Bash, set `MSYS_NO_PATHCONV=1` first. To discard the data instead, skip the dump and the restore. The prod-like stack keeps its own volume, `my-console-stack_postgres-data`: same steps with `-f compose.yaml`.
+
 ## [0.2.2] - 2027-01-01
 
 Hosted PostgreSQL on Neon; documentation only.
