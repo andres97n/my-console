@@ -37,7 +37,7 @@ Principles:
 | Web       | Next.js 16 (App Router, RSC), React 19, jose (encrypted session cookie)                                        |
 | Contracts | Zod 4, built with tsdown (ESM + CJS)                                                                           |
 | UI        | Tailwind v4, Radix/shadcn, class-variance-authority, tailwind-merge, lucide-react                              |
-| Data      | PostgreSQL 17, Drizzle + pg; PGlite in tests                                                                   |
+| Data      | PostgreSQL 18, Drizzle + pg; PGlite in tests                                                                   |
 | Quality   | Vitest + v8 coverage, Playwright, Bun 1.5 (lint, fmt, check), husky + lint-staged                              |
 | Ops       | Docker multi-stage `turbo prune` images (distroless, non-root, HEALTHCHECK), GitHub Actions, Renovate, LHCI    |
 
