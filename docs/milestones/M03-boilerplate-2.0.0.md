@@ -2,7 +2,7 @@
 
 | Field      | Value                                  |
 | ---------- | -------------------------------------- |
-| Status     | In progress                            |
+| Status     | Done                                   |
 | Depends on | M02                                    |
 | ADR        | [ADR-0004](../adr/0004-postgres-18.md) |
 
@@ -25,9 +25,9 @@ The project takes what `multirepo-final` released in 2.0.0: PostgreSQL 18 in the
 
 ## Tasks
 
-- [ ] Apply the base diff to the compose files and `renovate.json`.
-- [ ] Update `docs/ARCHITECTURE.md`, the boilerplate version and the CHANGELOG.
-- [ ] Delete the 17 volume and start 18.
+- [x] Apply the base diff to the compose files and `renovate.json`.
+- [x] Update `docs/ARCHITECTURE.md`, the boilerplate version and the CHANGELOG.
+- [x] Delete the 17 volume and start 18.
 
 ## Acceptance criteria
 
@@ -45,3 +45,9 @@ pnpm docker:smoke
 pnpm test:e2e:web
 pnpm dev:db
 ```
+
+## Results (2027-01-01)
+
+- All acceptance criteria were checked locally on Windows; no CI run yet.
+- `format:check`, `lint`, `typecheck`, `test:coverage`, `test:e2e`, `test:scripts`, `modules:check`, `docs:check`, `perf:check`, `build`, the audit gate, `docker:smoke` and `test:e2e:web` (14) pass.
+- The 17 volume was deleted. The new one reports 18.7 and `db:migrate` succeeds on it. `seed:admin` was not run.
