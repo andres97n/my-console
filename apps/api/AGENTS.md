@@ -142,6 +142,16 @@ the same keys from `docker/api.env`.
 | `SEED_ADMIN_EMAIL`                  | unset (prompts)         | auth        | `seed:admin` email                                                  |
 | `SEED_ADMIN_PASSWORD`               | unset (prompts)         | auth        | `seed:admin` password; never keep a real one in a file              |
 
+### Neon (hosted PostgreSQL)
+
+Neon only hosts the database. The adapter stays Drizzle on `pg` ([ADR-0003](../../docs/adr/0003-neon-hosted-postgres.md)); no Neon library is used.
+
+- `DATABASE_URL` uses the pooled host (`-pooler` in the hostname) with `sslmode=verify-full`.
+- Migrations: set `DATABASE_URL` in the shell to the direct host (no `-pooler`) for that command only, then run `pnpm --filter api db:migrate`.
+- `seed:admin` does not load `.env` (only `main.ts` does): set `DATABASE_URL` in the shell for it too.
+- Create the `app` role with SQL, not the Neon console (console roles join `neon_superuser`), with the grants in `docker/postgres/init/01-app-role.sh`.
+- Local development and tests do not use Neon.
+
 ## Local conventions
 
 - Redacted log keys (`REDACT_PATHS` in `src/infra/logger/logger.module.ts`):
